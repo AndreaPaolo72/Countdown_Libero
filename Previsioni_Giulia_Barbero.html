@@ -154,11 +154,11 @@
       <div class="tile" data-unit="seconds-e"><span class="num" id="secondsE">—</span><div class="label">Secondi</div></div>
     </section>
 
-    <div class="when" id="when">Scadenza: 8 dicembre 2027, ore 24:00 (Italia)</div>
+    <div class="when" id="when">Scadenza: 8 dicembre 2026, ore 24:00 (Italia)</div>
     
   </main>
 
 <style>.liveBanner{font-size:clamp(2rem,7vw,4rem)}</style><script>
-const target=Date.parse('2027-12-09T00:00:00+01:00'),ids=['years','days','hours','minutes','seconds'];
+const target=Date.parse('2026-12-09T00:00:00+01:00'),ids=['years','days','hours','minutes','seconds'];
 function render(){let now=Date.now();if(now>=target){ids.forEach(id=>document.getElementById(id).textContent='00');document.body.classList.add('after');['timerRemain','timerElapsed','when','title'].forEach(id=>document.getElementById(id).style.display='none');return;}let start=new Date(now),y=0;while(true){let d=new Date(start);d.setUTCFullYear(d.getUTCFullYear()+1);if(+d>target)break;y++;start=d;}let n=Math.ceil((target-start)/1000);let v=[y,Math.floor(n/86400),Math.floor(n/3600)%24,Math.floor(n/60)%60,n%60];ids.forEach((id,i)=>{let e=document.getElementById(id);e.textContent=i<2?v[i]:String(v[i]).padStart(2,'0');e.closest('.tile').classList.toggle('hidden',v[i]===0&&i!==4);});}render();setInterval(render,250);document.addEventListener('visibilitychange',render);
 </script></body></html>
