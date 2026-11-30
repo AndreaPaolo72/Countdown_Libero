@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>APERTURA IMPIANTI A SESTRIERE</title>
+  <style>
+    :root{
+      --bg1:#0b1020; --bg2:#0f172a;
+      --card:#111827; --text:#e9eef6; --muted:#9aa3af;
+      --accent:#22d3ee; --accent2:#60a5fa;
+      --live1:#15100b; --live2:#1e160c;
+      --live-accent:#f0b84b; --live-accent2:#f59e0b;
+      --tile-radius:14px;
+      --tile-pad:12px;
+      --shadow: 0 20px 60px rgba(0,0,0,.45);
+      --fade-dur: 220ms;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%;width:100%}
+    html{ -webkit-text-size-adjust:100%; }
+    body{
+      margin:0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color:var(--text);
+      min-height:100vh; overflow-x:hidden;
+      display:flex; align-items:center; justify-content:center;
+      padding:16px env(safe-area-inset-right) calc(16px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+      background:
+        radial-gradient(900px 500px at 0% 0%, rgba(34,211,238,.10), transparent 60%),
+        radial-gradient(900px 500px at 100% 10%, rgba(96,165,250,.10), transparent 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      transition: background 400ms ease;
+    }
+
+    body.after{
+      background:
+        radial-gradient(900px 520px at 10% -10%, rgba(240,184,75,.09), transparent 70%),
+        radial-gradient(900px 520px at 90% 0%, rgba(245,158,11,.09), transparent 70%),
+        linear-gradient(180deg, var(--live1), var(--live2));
+    }
+
+    /* Glow sobrio (rispetta prefers-reduced-motion) */
+    .glow{ position:fixed; inset:-20%; pointer-events:none; z-index:-1; }
+    .gl1,.gl2{ position:absolute; width:60vmax; height:60vmax; filter:blur(60px); opacity:.14; border-radius:50%; }
+    .gl1{ background: radial-gradient(closest-side, var(--accent), transparent); left:-10%; top:-10%; animation: drift 18s ease-in-out infinite alternate; }
+    .gl2{ background: radial-gradient(closest-side, var(--accent2), transparent); right:-10%; top:10%; animation: drift2 22s ease-in-out infinite alternate; }
+    body.after .gl1{ background: radial-gradient(closest-side, var(--live-accent), transparent); }
+    body.after .gl2{ background: radial-gradient(closest-side, var(--live-accent2), transparent); }
+
+    @keyframes drift{ from{transform:translateY(0)} to{transform:translateY(5%)} }
+    @keyframes drift2{ from{transform:translateY(0)} to{transform:translateY(-6%)} }
+    @media (prefers-reduced-motion: reduce){
+      .gl1,.gl2{ animation:none; }
+    }
+
+    .wrap{ width:100%; max-width: 780px; margin:0 auto; text-align:center; }
+    h1{ margin:0 0 8px 0; font-weight:800; line-height:1.15; font-size: clamp(1.25rem, 5vw, 2rem); }
+    .subtitle{ color:var(--muted); font-size: clamp(.95rem, 3vw, 1.05rem); }
+
+    .timer{
+      display:grid; gap:12px; margin-top:18px;
+      grid-template-columns: repeat( auto-fit, minmax(92px, 1fr) );
+      place-content: center;
+    }
+    .tile{
+      background:var(--card); border-radius:var(--tile-radius); padding:var(--tile-pad);
+      box-shadow: inset 0 -16px 28px rgba(255,255,255,.02);
+      transition: opacity var(--fade-dur) ease, transform var(--fade-dur) ease;
+    }
+    .tile.hidden{ display:none; }
+    .num{
+      font-variant-numeric: tabular-nums; font-weight:800; line-height:1; text-align:center;
+      font-size: clamp(1.4rem, 7vw, 2.2rem); display:block;
+    }
+    /* fissiamo una larghezza minima per evitare micro-shift */
+    #years.num{ min-width: 2.2ch; }
+    #days.num{ min-width: 3.2ch; }
+    #hours.num,#minutes.num,#seconds.num{ min-width: 2.6ch; }
+
+    .label{ text-transform:uppercase; letter-spacing:.12em; color:var(--muted); font-size:.72rem; margin-top:6px; }
+    .when{ margin-top:16px; color:var(--muted); font-size: clamp(.95rem, 3vw, 1.05rem); }
+
+    /* Palette after-event sobria */
+    body.after .tile{ background: rgba(255,255,255,.06); }
+    body.after .label{ color:#d7c7a6; }
+    body.after .subtitle{ color:#d7c7a6; }
+    body.after .when{ color:#e9d9b9; }
+
+    .gear-btn{
+      margin-top:14px; cursor:pointer; color:#cfe9ff; display:inline-block;
+      background: rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12);
+      padding:8px 12px; border-radius:12px;
+    }
+    body.after .gear-btn{ color:#fff6e2; background: rgba(255,236,200,.08); border-color: rgba(255,236,200,.16); }
+
+    /* Overlay impostazioni */
+    .overlay{ position:fixed; inset:0; display:none; align-items:center; justify-content:center;
+      background:rgba(0,0,0,.55); padding:16px; }
+    .overlay.open{ display:flex; }
+    .panel{
+      width:min(520px, 96vw); background:#0f172a; color:#e5e7eb;
+      border:1px solid rgba(255,255,255,.12); border-radius:16px; padding:16px; box-shadow: var(--shadow);
+    }
+    .panel h2{ margin:0 0 10px 0; font-size:1.1rem; }
+    .row{ display:grid; gap:10px; grid-template-columns:1fr; }
+    label{ font-size:.8rem; color:#9ca3af; }
+    input[type="text"], input[type="datetime-local"]{
+      width:100%; padding:10px; border-radius:12px; border:1px solid rgba(255,255,255,.15);
+      background:#0b1220; color:#e5e7eb; font-size:1rem; outline:none;
+    }
+    .btns{ display:flex; gap:8px; justify-content:flex-end; margin-top:12px; }
+    button{ cursor:pointer; border:0; border-radius:10px; padding:10px 12px; font-weight:700; }
+    .primary{ background:linear-gradient(90deg, var(--accent), var(--accent2)); color:#041019; }
+    .ghost{ background:rgba(255,255,255,.08); color:#e5e7eb; }
+    .danger{ background:#f87171; color:#1a0a0a; margin-right:auto; }
+
+    .liveBanner{
+      margin-top: 14px;
+      font-weight: 800;
+      letter-spacing: .02em;
+      display:none;
+      color: #ffe8b3;
+    }
+    body.after .liveBanner{ display:block; }
+  </style>
+</head>
+<body>
+  <div class="glow" aria-hidden="true">
+    <div class="gl1"></div>
+    <div class="gl2"></div>
+  </div>
+
+  <main class="wrap" aria-live="polite">
+    <h1 id="title">APERTURA IMPIANTI A SESTRIERE</h1>
+    <div class="subtitle" id="subtitle"></div>
+
+    <!-- Prima dell'evento: tempo rimanente. Dopo: tempo trascorso -->
+    <section class="timer" id="timerRemain">
+      <div class="tile" data-unit="years"><span class="num" id="years">—</span><div class="label">Anni</div></div>
+      <div class="tile" data-unit="days"><span class="num" id="days">—</span><div class="label">Giorni</div></div>
+      <div class="tile" data-unit="hours"><span class="num" id="hours">—</span><div class="label">Ore</div></div>
+      <div class="tile" data-unit="minutes"><span class="num" id="minutes">—</span><div class="label">Minuti</div></div>
+      <div class="tile" data-unit="seconds"><span class="num" id="seconds">—</span><div class="label">Secondi</div></div>
+    </section>
+
+    <div class="liveBanner" id="liveBanner">INIZIA LA STAGIONE DI SCI A SESTRIERE !!!</div>
+
+    <section class="timer" id="timerElapsed" style="display:none;">
+      <div class="tile" data-unit="years-e"><span class="num" id="yearsE">—</span><div class="label">Anni</div></div>
+      <div class="tile" data-unit="days-e"><span class="num" id="daysE">—</span><div class="label">Giorni</div></div>
+      <div class="tile" data-unit="hours-e"><span class="num" id="hoursE">—</span><div class="label">Ore</div></div>
+      <div class="tile" data-unit="minutes-e"><span class="num" id="minutesE">—</span><div class="label">Minuti</div></div>
+      <div class="tile" data-unit="seconds-e"><span class="num" id="secondsE">—</span><div class="label">Secondi</div></div>
+    </section>
+
+    <div class="when" id="when">Scadenza: 5 dicembre 2026, ore 09:00 (Italia)</div>
+    
+  </main>
+
+<style>.liveBanner{font-size:clamp(2rem,7vw,4rem)}</style><script>
+const target=Date.parse('2026-12-05T09:00:00+01:00'),ids=['years','days','hours','minutes','seconds'];
+function render(){let now=Date.now();if(now>=target){ids.forEach(id=>document.getElementById(id).textContent='00');document.body.classList.add('after');['timerRemain','timerElapsed','when','title'].forEach(id=>document.getElementById(id).style.display='none');return;}let start=new Date(now),y=0;while(true){let d=new Date(start);d.setUTCFullYear(d.getUTCFullYear()+1);if(+d>target)break;y++;start=d;}let n=Math.ceil((target-start)/1000);let v=[y,Math.floor(n/86400),Math.floor(n/3600)%24,Math.floor(n/60)%60,n%60];ids.forEach((id,i)=>{let e=document.getElementById(id);e.textContent=i<2?v[i]:String(v[i]).padStart(2,'0');e.closest('.tile').classList.toggle('hidden',v[i]===0&&i!==4);});}render();setInterval(render,250);document.addEventListener('visibilitychange',render);
+</script></body></html>
